@@ -45,10 +45,11 @@
   /* ── PAGES (shown/hidden logic) ──────────────────────────────── */
   .page { display: none; min-height: 100vh; }
   .page.active { display: block; }
+  #page-lang.active   { display: flex; }
+  #page-welcome.active { display: flex; }
 
   /* ── LANGUAGE SELECTOR ───────────────────────────────────────── */
   #page-lang {
-    display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
@@ -152,7 +153,6 @@
 
   /* ── WELCOME SCREEN ──────────────────────────────────────────── */
   #page-welcome {
-    display: none;
     flex-direction: column;
     align-items: center;
     justify-content: center;
@@ -165,7 +165,7 @@
   }
 
   #page-welcome.active {
-    display: flex;
+    /* display:flex set by .page.active override above */
   }
 
   #page-welcome::before {
@@ -389,6 +389,7 @@
     font-weight: 300;
     color: rgba(255,255,255,0.7);
     line-height: 1.8;
+    text-align: justify;
   }
 
   /* ── CONTENT AREA ────────────────────────────────────────────── */
@@ -633,6 +634,7 @@
     color: var(--ink-soft);
     line-height: 1.9;
     margin-bottom: 22px;
+    text-align: justify;
   }
 
   .about-text strong {
@@ -1428,6 +1430,9 @@ function selectLang(lang) {
   document.getElementById('welcome-cta').textContent       = t.welcome_cta;
   document.querySelector('.welcome-back').textContent      = t.welcome_back;
 
+  // Scroll to very top instantly before switching
+  window.scrollTo(0, 0);
+
   // Switch pages
   document.getElementById('page-lang').classList.remove('active');
   const wp = document.getElementById('page-welcome');
@@ -1437,7 +1442,7 @@ function selectLang(lang) {
   wp.querySelectorAll('.welcome-flag, .welcome-greeting, .welcome-text, .welcome-cta, .welcome-back')
     .forEach(el => {
       el.style.animation = 'none';
-      el.offsetHeight; // reflow
+      el.offsetHeight;
       el.style.animation = '';
     });
 }
@@ -1446,18 +1451,18 @@ function selectLang(lang) {
 function enterSite() {
   applyLang(currentLang);
 
+  window.scrollTo(0, 0);
+
   document.getElementById('page-welcome').classList.remove('active');
   const main = document.getElementById('page-main');
   main.classList.add('active');
 
   showSub('cv');
-  main.style.animation = 'none';
-  main.offsetHeight;
-  main.style.animation = 'fadeUp 0.5s ease both';
 }
 
 /* ── GO BACK TO LANG SELECT ──────────────────────────────────────── */
 function goLangSelect() {
+  window.scrollTo(0, 0);
   document.getElementById('page-welcome').classList.remove('active');
   document.getElementById('page-main').classList.remove('active');
   document.getElementById('page-lang').classList.add('active');
@@ -1467,19 +1472,19 @@ function goLangSelect() {
 function showSub(name) {
   currentSub = name;
 
-  // Hide all subpages
+  // Scroll to top instantly FIRST, before any DOM change
+  window.scrollTo(0, 0);
+
+  // Hide all subpages, show the target
   document.querySelectorAll('.subpage').forEach(s => s.classList.remove('active'));
   document.getElementById('sub-' + name).classList.add('active');
 
-  // Update nav
+  // Update nav active state
   document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
   const navEl = document.getElementById('nav-' + name);
   if (navEl) navEl.classList.add('active');
 
-  // Scroll to top
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-
-  // Fade in
+  // Fade in animation
   const sub = document.getElementById('sub-' + name);
   sub.style.animation = 'none';
   sub.offsetHeight;
