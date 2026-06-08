@@ -1,0 +1,1490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mohammad Kord | GIS Analyst & Geospatial Data Engineer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&family=JetBrains+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  /* ── RESET & BASE ─────────────────────────────────────────────── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --ink:       #0f1117;
+    --ink-soft:  #3a3d4a;
+    --ink-muted: #7a7f94;
+    --paper:     #f8f7f3;
+    --paper-alt: #f0ede6;
+    --accent:    #2d5a3d;
+    --accent-lt: #4a7c5f;
+    --accent-xlt:#e8f0eb;
+    --line:      #ddd9d0;
+    --white:     #ffffff;
+
+    --serif: 'DM Serif Display', Georgia, serif;
+    --sans:  'DM Sans', system-ui, sans-serif;
+    --mono:  'JetBrains Mono', monospace;
+
+    --max: 860px;
+    --nav-h: 60px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--paper);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.7;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── PAGES (shown/hidden logic) ──────────────────────────────── */
+  .page { display: none; min-height: 100vh; }
+  .page.active { display: block; }
+
+  /* ── LANGUAGE SELECTOR ───────────────────────────────────────── */
+  #page-lang {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background: var(--ink);
+    position: relative;
+    overflow: hidden;
+  }
+
+  #page-lang::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 60% 50% at 20% 80%, rgba(45,90,61,0.35) 0%, transparent 60%),
+      radial-gradient(ellipse 50% 40% at 80% 20%, rgba(45,90,61,0.2) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .lang-inner {
+    position: relative;
+    text-align: center;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  .lang-monogram {
+    font-family: var(--serif);
+    font-size: clamp(1.6rem, 4vw, 3rem);
+    color: var(--white);
+    letter-spacing: 0.05em;
+    margin-top: 12px;
+    margin-bottom: 12px;
+    opacity: 0.85;
+  }
+
+  .lang-name {
+    font-family: var(--serif);
+    font-size: clamp(2.6rem, 6.5vw, 4.6rem);
+    color: var(--white);
+    line-height: 1.1;
+    margin-bottom: 8px;
+  }
+
+  .lang-title {
+    font-family: var(--sans);
+    font-weight: 300;
+    font-size: clamp(0.85rem, 2vw, 1rem);
+    color: rgba(255,255,255,0.5);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 64px;
+  }
+
+  .lang-prompt {
+    font-size: 13px;
+    color: rgba(255,255,255,0.35);
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    margin-bottom: 28px;
+  }
+
+  .lang-buttons {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .lang-btn {
+    font-family: var(--sans);
+    font-weight: 500;
+    font-size: 14px;
+    letter-spacing: 0.08em;
+    color: var(--white);
+    border: 1px solid rgba(255,255,255,0.2);
+    background: rgba(255,255,255,0.04);
+    padding: 14px 36px;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .lang-btn::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--accent);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.25s ease;
+    z-index: -1;
+  }
+
+  .lang-btn:hover {
+    border-color: var(--accent-lt);
+    color: var(--white);
+  }
+
+  .lang-btn:hover::after { transform: scaleX(1); }
+
+  /* ── WELCOME SCREEN ──────────────────────────────────────────── */
+  #page-welcome {
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+    background: var(--ink);
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+    padding: 40px 24px;
+  }
+
+  #page-welcome.active {
+    display: flex;
+  }
+
+  #page-welcome::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(ellipse 70% 60% at 30% 70%, rgba(45,90,61,0.3) 0%, transparent 65%),
+      radial-gradient(ellipse 50% 40% at 75% 25%, rgba(45,90,61,0.15) 0%, transparent 60%);
+    pointer-events: none;
+  }
+
+  .welcome-inner {
+    position: relative;
+    max-width: 620px;
+    animation: fadeUp 0.9s ease both;
+  }
+
+  .welcome-flag {
+    font-size: 28px;
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 0.6s 0.1s ease both;
+  }
+
+  .welcome-greeting {
+    font-family: var(--serif);
+    font-size: clamp(2rem, 5vw, 3.2rem);
+    color: var(--white);
+    line-height: 1.15;
+    margin-bottom: 24px;
+    opacity: 0;
+    animation: fadeUp 0.7s 0.2s ease both;
+  }
+
+  .welcome-text {
+    font-size: 15px;
+    color: rgba(255,255,255,0.6);
+    line-height: 1.8;
+    margin-bottom: 48px;
+    font-weight: 300;
+    opacity: 0;
+    animation: fadeUp 0.7s 0.35s ease both;
+  }
+
+  .welcome-cta {
+    display: inline-block;
+    font-family: var(--sans);
+    font-weight: 500;
+    font-size: 14px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--white);
+    background: var(--accent);
+    border: none;
+    padding: 16px 48px;
+    cursor: pointer;
+    transition: background 0.2s ease, transform 0.2s ease;
+    opacity: 0;
+    animation: fadeUp 0.7s 0.5s ease both;
+  }
+
+  .welcome-cta:hover {
+    background: var(--accent-lt);
+    transform: translateY(-2px);
+  }
+
+  .welcome-back {
+    margin-top: 20px;
+    font-size: 12px;
+    color: rgba(255,255,255,0.25);
+    cursor: pointer;
+    letter-spacing: 0.08em;
+    transition: color 0.2s;
+    opacity: 0;
+    animation: fadeUp 0.7s 0.6s ease both;
+  }
+  .welcome-back:hover { color: rgba(255,255,255,0.5); }
+
+  /* ── MAIN SITE WRAPPER ───────────────────────────────────────── */
+  #page-main {
+    display: none;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  #page-main.active { display: flex; }
+
+  /* ── NAVIGATION ──────────────────────────────────────────────── */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    background: rgba(248,247,243,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line);
+    height: var(--nav-h);
+    display: flex;
+    align-items: center;
+  }
+
+  .nav-inner {
+    max-width: var(--max);
+    margin: 0 auto;
+    padding: 0 32px;
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .nav-brand {
+    font-family: var(--serif);
+    font-size: 1.15rem;
+    color: var(--ink);
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+  .nav-brand:hover { color: var(--accent); }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  .nav-link {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.04em;
+    color: var(--ink-soft);
+    cursor: pointer;
+    padding: 6px 14px;
+    border-radius: 4px;
+    transition: all 0.2s;
+    border: none;
+    background: none;
+    font-family: var(--sans);
+  }
+  .nav-link:hover { color: var(--accent); background: var(--accent-xlt); }
+  .nav-link.active { color: var(--accent); background: var(--accent-xlt); }
+
+  .nav-lang-btn {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    cursor: pointer;
+    padding: 5px 10px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: none;
+    font-family: var(--mono);
+    margin-left: 8px;
+    transition: all 0.2s;
+  }
+  .nav-lang-btn:hover { color: var(--accent); border-color: var(--accent); }
+
+  /* ── SUBPAGES ────────────────────────────────────────────────── */
+  .subpage { display: none; }
+  .subpage.active { display: block; }
+
+  /* ── HERO ────────────────────────────────────────────────────── */
+  .hero {
+    background: var(--ink);
+    color: var(--white);
+    padding: 80px 32px 72px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 55% 70% at 5% 50%, rgba(45,90,61,0.4) 0%, transparent 65%);
+    pointer-events: none;
+  }
+
+  .hero-inner {
+    max-width: var(--max);
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .hero-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.3em;
+    color: var(--accent-lt);
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .hero-name {
+    font-family: var(--serif);
+    font-size: clamp(2.5rem, 6vw, 4.2rem);
+    line-height: 1.05;
+    margin-bottom: 14px;
+  }
+
+  .hero-role {
+    font-size: 14px;
+    font-weight: 300;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: rgba(255,255,255,0.5);
+    margin-bottom: 32px;
+  }
+
+  .hero-divider {
+    width: 48px;
+    height: 2px;
+    background: var(--accent);
+    margin-bottom: 28px;
+  }
+
+  .hero-summary {
+    max-width: 600px;
+    font-size: 15px;
+    font-weight: 300;
+    color: rgba(255,255,255,0.7);
+    line-height: 1.8;
+  }
+
+  /* ── CONTENT AREA ────────────────────────────────────────────── */
+  .content {
+    max-width: var(--max);
+    margin: 0 auto;
+    padding: 64px 32px;
+    flex: 1;
+  }
+
+  /* ── SECTION ─────────────────────────────────────────────────── */
+  .section {
+    margin-bottom: 56px;
+  }
+
+  .section-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.35em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .section-label::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+
+  .section-title {
+    font-family: var(--serif);
+    font-size: 1.6rem;
+    color: var(--ink);
+    margin-bottom: 24px;
+    display: none;
+  }
+
+  /* ── EXPERIENCE BLOCK ────────────────────────────────────────── */
+  .exp-block {
+    border-left: 2px solid var(--line);
+    padding-left: 28px;
+    margin-bottom: 36px;
+    position: relative;
+    transition: border-color 0.2s;
+  }
+  .exp-block::before {
+    content: '';
+    position: absolute;
+    left: -5px;
+    top: 6px;
+    width: 8px;
+    height: 8px;
+    background: var(--paper);
+    border: 2px solid var(--line);
+    border-radius: 50%;
+    transition: border-color 0.2s, background 0.2s;
+  }
+  .exp-block:hover { border-color: var(--accent); }
+  .exp-block:hover::before { border-color: var(--accent); background: var(--accent-xlt); }
+
+  .exp-date {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+    letter-spacing: 0.05em;
+    margin-bottom: 4px;
+  }
+
+  .exp-title {
+    font-family: var(--serif);
+    font-size: 1.1rem;
+    color: var(--ink);
+    margin-bottom: 2px;
+  }
+
+  .exp-org {
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 12px;
+  }
+
+  .exp-bullets {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .exp-bullets li {
+    font-size: 14px;
+    color: var(--ink-soft);
+    padding-left: 16px;
+    position: relative;
+    line-height: 1.65;
+  }
+  .exp-bullets li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-size: 12px;
+  }
+
+  /* ── EDUCATION BLOCK ─────────────────────────────────────────── */
+  .edu-block {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 0;
+    background: var(--white);
+    border: 1px solid var(--line);
+    padding: 24px 28px;
+    margin-bottom: 16px;
+    transition: border-color 0.2s;
+  }
+  .edu-block:hover { border-color: var(--accent); }
+
+  .edu-degree {
+    font-family: var(--serif);
+    font-size: 1.05rem;
+    margin-bottom: 4px;
+  }
+  .edu-inst {
+    font-size: 13px;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 6px;
+  }
+  .edu-detail {
+    font-size: 13px;
+    color: var(--ink-muted);
+  }
+  .edu-date {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+    margin-bottom: 6px;
+  }
+
+  /* ── SKILLS GRID ─────────────────────────────────────────────── */
+  .skills-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+    gap: 12px;
+  }
+
+  .skill-card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    padding: 18px 20px;
+    transition: border-color 0.2s, transform 0.2s;
+  }
+  .skill-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+  .skill-card-title {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  .skill-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .skill-tag {
+    font-size: 12px;
+    color: var(--ink-soft);
+    background: var(--paper-alt);
+    padding: 3px 9px;
+    border-radius: 2px;
+  }
+
+  /* ── LANGUAGES STRIP ─────────────────────────────────────────── */
+  .lang-strip {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+
+  .lang-pill {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--white);
+    border: 1px solid var(--line);
+    padding: 12px 18px;
+    flex: 1;
+    min-width: 160px;
+  }
+
+  .lang-pill-name {
+    font-family: var(--serif);
+    font-size: 1rem;
+    color: var(--ink);
+  }
+
+  .lang-pill-level {
+    font-size: 12px;
+    color: var(--ink-muted);
+    margin-left: auto;
+  }
+
+  /* ── ABOUT PAGE ──────────────────────────────────────────────── */
+  .about-hero {
+    background: var(--ink);
+    color: var(--white);
+    padding: 72px 32px 64px;
+    position: relative;
+    overflow: hidden;
+  }
+  .about-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 60% 80% at 90% 50%, rgba(45,90,61,0.3) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  .about-hero-inner {
+    max-width: var(--max);
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .about-body {
+    max-width: var(--max);
+    margin: 0 auto;
+    padding: 64px 32px;
+  }
+
+  .about-text {
+    font-size: 15.5px;
+    color: var(--ink-soft);
+    line-height: 1.9;
+    margin-bottom: 22px;
+  }
+
+  .about-text strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  /* ── CONTACT PAGE ────────────────────────────────────────────── */
+  .contact-hero {
+    background: var(--ink);
+    color: var(--white);
+    padding: 72px 32px 64px;
+    position: relative;
+    overflow: hidden;
+  }
+  .contact-hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(ellipse 50% 70% at 60% 30%, rgba(45,90,61,0.35) 0%, transparent 65%);
+    pointer-events: none;
+  }
+  .contact-hero-inner {
+    max-width: var(--max);
+    margin: 0 auto;
+    position: relative;
+  }
+
+  .contact-grid {
+    max-width: var(--max);
+    margin: 0 auto;
+    padding: 64px 32px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 12px;
+    align-content: start;
+  }
+
+  .contact-card {
+    background: var(--white);
+    border: 1px solid var(--line);
+    padding: 22px 24px;
+    display: flex;
+    align-items: flex-start;
+    gap: 16px;
+    transition: border-color 0.2s, transform 0.15s;
+  }
+  .contact-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+
+  .contact-icon {
+    font-size: 20px;
+    line-height: 1;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+
+  .contact-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 5px;
+  }
+
+  .contact-value {
+    font-size: 14px;
+    color: var(--ink);
+    word-break: break-all;
+  }
+
+  .contact-value a {
+    color: inherit;
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .contact-value a:hover { color: var(--accent); }
+
+  /* ── FOOTER ──────────────────────────────────────────────────── */
+  footer {
+    border-top: 1px solid var(--line);
+    padding: 24px 32px;
+    text-align: center;
+  }
+  .footer-inner {
+    max-width: var(--max);
+    margin: 0 auto;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--ink-muted);
+    letter-spacing: 0.05em;
+  }
+
+  /* ── ANIMATIONS ──────────────────────────────────────────────── */
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(18px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .fade-in {
+    animation: fadeUp 0.6s ease both;
+  }
+
+  /* ── RESPONSIVE ──────────────────────────────────────────────── */
+  @media (max-width: 600px) {
+    .nav-inner { padding: 0 16px; }
+    .hero, .about-hero, .contact-hero { padding: 56px 20px 48px; }
+    .content, .about-body { padding: 40px 20px; }
+    .contact-grid { padding: 40px 20px; }
+    .lang-buttons { flex-direction: column; }
+    .lang-btn { width: 100%; text-align: center; }
+    .skills-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     LANGUAGE SELECTION PAGE
+═══════════════════════════════════════════════════════════════ -->
+<div id="page-lang" class="page active">
+  <div class="lang-inner">
+    <h1 class="lang-name">Welcome.<br><em>Willkommen. Benvenuto.</em></h1>
+    <div class="lang-monogram">Mohammad Kord</div>
+    <p class="lang-title">GIS Analyst &amp; Geospatial Data Engineer</p>
+    <p class="lang-prompt">Select your language</p>
+    <div class="lang-buttons">
+      <button class="lang-btn" onclick="selectLang('en')">English</button>
+      <button class="lang-btn" onclick="selectLang('de')">Deutsch</button>
+      <button class="lang-btn" onclick="selectLang('it')">Italiano</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     WELCOME SCREEN
+═══════════════════════════════════════════════════════════════ -->
+<div id="page-welcome" class="page">
+  <div class="welcome-inner">
+    <div class="welcome-flag" id="welcome-flag">🌍</div>
+    <h2 class="welcome-greeting" id="welcome-greeting">Welcome</h2>
+    <p class="welcome-text" id="welcome-text">Loading…</p>
+    <button class="welcome-cta" id="welcome-cta" onclick="enterSite()">Explore</button>
+    <div class="welcome-back" onclick="goLangSelect()">← Change language</div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════════
+     MAIN SITE
+═══════════════════════════════════════════════════════════════ -->
+<div id="page-main" class="page">
+
+  <!-- NAV -->
+  <nav>
+    <div class="nav-inner">
+      <span class="nav-brand" onclick="showSub('cv')">Mohammad Kord</span>
+      <div class="nav-links">
+        <button class="nav-link active" id="nav-cv"      onclick="showSub('cv')"      data-i18n="nav_cv">CV</button>
+        <button class="nav-link"        id="nav-about"   onclick="showSub('about')"   data-i18n="nav_about">About</button>
+        <button class="nav-link"        id="nav-contact" onclick="showSub('contact')" data-i18n="nav_contact">Contact</button>
+        <button class="nav-lang-btn"    onclick="goLangSelect()">🌐</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ─── CV SUBPAGE ─────────────────────────────────────────── -->
+  <div id="sub-cv" class="subpage active">
+
+    <div class="hero">
+      <div class="hero-inner">
+        <p class="hero-label" data-i18n="hero_label">Curriculum Vitae</p>
+        <h1 class="hero-name">Mohammad Kord</h1>
+        <p class="hero-role" data-i18n="hero_role">GIS Analyst &amp; Geospatial Data Engineer</p>
+        <div class="hero-divider"></div>
+        <p class="hero-summary" data-i18n="hero_summary">
+          Data professional with expertise in spatial analysis, geospatial data engineering, and Python-based analytical workflows. Experienced in building scalable data pipelines, managing large spatial databases, and delivering reproducible, insight-driven outputs across research and industry environments.
+        </p>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- EXPERIENCE -->
+      <div class="section">
+        <div class="section-label" data-i18n="sec_exp">Work Experience</div>
+
+        <div class="exp-block">
+          <div class="exp-date">Apr 2026 – Present</div>
+          <div class="exp-title" data-i18n="job1_title">Survey & Data Engineer</div>
+          <div class="exp-org">Noack Engineering GmbH, Germany</div>
+          <ul class="exp-bullets">
+            <li data-i18n="job1_b1">Executed precise field surveys on a large-scale national infrastructure project, applying GNSS and total station instrumentation to gather accurate spatial measurements.</li>
+            <li data-i18n="job1_b2">Processed, validated, and structured field datasets to produce quality-controlled outputs for engineering and construction reporting workflows.</li>
+            <li data-i18n="job1_b3">Conducted systematic monitoring and compliance checks, ensuring spatial outputs aligned with design specifications and project standards.</li>
+          </ul>
+        </div>
+
+        <div class="exp-block">
+          <div class="exp-date">Jul 2021 – Aug 2022</div>
+          <div class="exp-title" data-i18n="job2_title">Geospatial Data Engineer</div>
+          <div class="exp-org">HiroMap, Iran</div>
+          <ul class="exp-bullets">
+            <li data-i18n="job2_b1">Managed a large-scale spatial database covering over 108,000 records, overseeing the full data lifecycle from ingestion and cleaning through validation and integration.</li>
+            <li data-i18n="job2_b2">Engineered an automated Python and SQL data validation pipeline that achieved over 95% data integrity across structured spatial datasets.</li>
+            <li data-i18n="job2_b3">Led a team of five in producing detailed cartographic outputs and geospatial products covering more than 25 km² of terrain, with full workflow documentation.</li>
+            <li data-i18n="job2_b4">Processed and analysed large volumes of aerial imagery to generate orthophotos and 3D spatial models supporting mapping and planning projects.</li>
+          </ul>
+        </div>
+
+        <div class="exp-block">
+          <div class="exp-date">Feb 2020 – Jul 2021</div>
+          <div class="exp-title" data-i18n="job3_title">GIS Specialist</div>
+          <div class="exp-org">Aseman Negar TIN, Iran</div>
+          <ul class="exp-bullets">
+            <li data-i18n="job3_b1">Produced structured geospatial vector datasets from aerial and satellite imagery sources, covering urban and cadastral terrain across multiple projects.</li>
+            <li data-i18n="job3_b2">Coordinated field and office workflows across 15+ projects spanning cadastral, topographic, photogrammetric, and construction domains.</li>
+            <li data-i18n="job3_b3">Maintained structured coordinate logs and spatial records, applying consistent data validation and quality assurance across multiple coordinate systems.</li>
+            <li data-i18n="job3_b4">Produced satellite-based spatial visuals to support data-driven decision-making in project planning and client reporting.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- PROJECTS -->
+      <div class="section">
+        <div class="section-label" data-i18n="sec_proj">Projects</div>
+
+        <div class="exp-block">
+          <div class="exp-title">EOFtoolkit</div>
+          <div class="exp-org">Python · Open Source</div>
+          <ul class="exp-bullets">
+            <li data-i18n="proj1_b1">Python toolkit automating EOF/PCA dimensionality reduction workflows for geospatial and environmental datasets, designed for reproducible and scalable scientific analysis.</li>
+          </ul>
+        </div>
+
+        <div class="exp-block">
+          <div class="exp-title">LandsatToolkit</div>
+          <div class="exp-org">Python · Remote Sensing</div>
+          <ul class="exp-bullets">
+            <li data-i18n="proj2_b1">Automated end-to-end Landsat Earth observation framework covering metadata handling, imagery processing, and scene operations for consistent remote sensing research workflows.</li>
+          </ul>
+        </div>
+
+        <div class="exp-block">
+          <div class="exp-title">Earthtech Dashboard</div>
+          <div class="exp-org">Python · Web · Data Engineering</div>
+          <ul class="exp-bullets">
+            <li data-i18n="proj3_b1">Interactive Jupyter-based geospatial dashboard with a full ETL pipeline to acquire, clean, filter, visualise, and export environmental sensor datasets with reproducible workflows.</li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- EDUCATION -->
+      <div class="section">
+        <div class="section-label" data-i18n="sec_edu">Education</div>
+
+        <div class="edu-block">
+          <div class="edu-date">Sep 2022 – Jul 2025</div>
+          <div class="edu-degree" data-i18n="edu1_degree">M.Sc. Geoinformatics Engineering</div>
+          <div class="edu-inst">Politecnico di Milano, Italy &nbsp;|&nbsp; University of Bonn, Germany (Erasmus+)</div>
+          <div class="edu-detail" data-i18n="edu1_detail">GPA: 97/110 &nbsp;·&nbsp; Thesis: Optimal Path Planning for Kinematic Laser Scanning</div>
+        </div>
+
+        <div class="edu-block">
+          <div class="edu-date">Sep 2017 – Feb 2022</div>
+          <div class="edu-degree" data-i18n="edu2_degree">B.Sc. Surveying &amp; Geospatial Engineering</div>
+          <div class="edu-inst">University of Tehran, Iran</div>
+          <div class="edu-detail" data-i18n="edu2_detail">GPA: 3.14/4 &nbsp;·&nbsp; Thesis: Flood Susceptibility Estimation and Mapping using GIS and Remote Sensing</div>
+        </div>
+      </div>
+
+      <!-- SKILLS -->
+      <div class="section">
+        <div class="section-label" data-i18n="sec_skills">Technical Skills</div>
+        <div class="skills-grid">
+          <div class="skill-card">
+            <div class="skill-card-title" data-i18n="sk_prog">Programming</div>
+            <div class="skill-tags">
+              <span class="skill-tag">Python</span>
+              <span class="skill-tag">MATLAB</span>
+              <span class="skill-tag">SQL</span>
+            </div>
+          </div>
+          <div class="skill-card">
+            <div class="skill-card-title" data-i18n="sk_data">Data &amp; ETL</div>
+            <div class="skill-tags">
+              <span class="skill-tag">Pandas</span>
+              <span class="skill-tag">GeoPandas</span>
+              <span class="skill-tag">NumPy</span>
+              <span class="skill-tag">Dask</span>
+              <span class="skill-tag">xarray</span>
+              <span class="skill-tag">SQLAlchemy</span>
+            </div>
+          </div>
+          <div class="skill-card">
+            <div class="skill-card-title" data-i18n="sk_db">Databases</div>
+            <div class="skill-tags">
+              <span class="skill-tag">PostgreSQL</span>
+              <span class="skill-tag">PostGIS</span>
+              <span class="skill-tag">pgAdmin</span>
+            </div>
+          </div>
+          <div class="skill-card">
+            <div class="skill-card-title" data-i18n="sk_gis">GIS &amp; Remote Sensing</div>
+            <div class="skill-tags">
+              <span class="skill-tag">QGIS</span>
+              <span class="skill-tag">ArcGIS</span>
+              <span class="skill-tag">GeoServer</span>
+              <span class="skill-tag">Google Earth Engine</span>
+              <span class="skill-tag">GeoJSON</span>
+              <span class="skill-tag">GeoTIFF</span>
+            </div>
+          </div>
+          <div class="skill-card">
+            <div class="skill-card-title" data-i18n="sk_web">Web &amp; Visualisation</div>
+            <div class="skill-tags">
+              <span class="skill-tag">Flask</span>
+              <span class="skill-tag">Dash</span>
+              <span class="skill-tag">Leaflet</span>
+              <span class="skill-tag">Plotly</span>
+              <span class="skill-tag">Matplotlib</span>
+            </div>
+          </div>
+          <div class="skill-card">
+            <div class="skill-card-title" data-i18n="sk_devops">DevOps &amp; Survey</div>
+            <div class="skill-tags">
+              <span class="skill-tag">Git</span>
+              <span class="skill-tag">Docker</span>
+              <span class="skill-tag">AutoCAD</span>
+              <span class="skill-tag">Civil 3D</span>
+              <span class="skill-tag">Leica GNSS</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- LANGUAGES -->
+      <div class="section">
+        <div class="section-label" data-i18n="sec_lang">Languages</div>
+        <div class="lang-strip">
+          <div class="lang-pill">
+            <span>🇮🇷</span>
+            <span class="lang-pill-name" data-i18n="lng_persian">Persian</span>
+            <span class="lang-pill-level" data-i18n="lng_native">Native</span>
+          </div>
+          <div class="lang-pill">
+            <span>🇬🇧</span>
+            <span class="lang-pill-name" data-i18n="lng_english">English</span>
+            <span class="lang-pill-level" data-i18n="lng_c1">C1 – Professional</span>
+          </div>
+          <div class="lang-pill">
+            <span>🇩🇪</span>
+            <span class="lang-pill-name" data-i18n="lng_german">German</span>
+            <span class="lang-pill-level" data-i18n="lng_a1">A1 – Learning actively</span>
+          </div>
+          <div class="lang-pill">
+            <span>🇮🇹</span>
+            <span class="lang-pill-name" data-i18n="lng_italian">Italian</span>
+            <span class="lang-pill-level" data-i18n="lng_basic">Conversational</span>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+
+    <footer>
+      <div class="footer-inner" data-i18n="footer_text">
+        © 2025 Mohammad Kord · Lingen (Ems), Germany
+      </div>
+    </footer>
+
+  </div><!-- /sub-cv -->
+
+  <!-- ─── ABOUT SUBPAGE ──────────────────────────────────────── -->
+  <div id="sub-about" class="subpage">
+
+    <div class="about-hero">
+      <div class="about-hero-inner">
+        <p class="hero-label" data-i18n="about_label">About Me</p>
+        <h1 class="hero-name" data-i18n="about_heading">A Brief Introduction</h1>
+        <div class="hero-divider"></div>
+        <p class="hero-summary" data-i18n="about_sub">Professional background, expertise, and what I bring to the table.</p>
+      </div>
+    </div>
+
+    <div class="about-body">
+      <p class="about-text" data-i18n="about_p1">
+        My name is <strong>Mohammad Kord</strong>, and I am a <strong>GIS Analyst and Geospatial Data Engineer</strong> with a strong foundation in spatial data analysis, Python-based engineering workflows, and large-scale database management. My academic and professional journey has taken me from the University of Tehran, through Politecnico di Milano in Italy, and into industry and research environments in Germany, giving me a genuinely international perspective and the ability to adapt quickly across technical and cultural settings.
+      </p>
+      <p class="about-text" data-i18n="about_p2">
+        I hold a <strong>Master's degree in Geoinformatics Engineering</strong> with a near-perfect academic record, complemented by an Erasmus+ semester at the University of Bonn in Geodetic Engineering. My thesis focused on optimal path planning for kinematic laser scanning systems, a project that demanded both rigorous algorithmic thinking and applied spatial reasoning. My undergraduate research addressed flood susceptibility mapping using GIS and remote sensing tools, reflecting an early interest in using data to model and understand real-world phenomena.
+      </p>
+      <p class="about-text" data-i18n="about_p3">
+        Professionally, I have designed and managed large-scale spatial databases, built automated data cleaning and ETL pipelines in Python and SQL, led small technical teams, and delivered geospatial products for infrastructure, urban planning, and environmental projects. I am proficient in the full geospatial stack: <strong>QGIS, ArcGIS, PostGIS, GeoPandas, Google Earth Engine</strong>, and spatial data formats including GeoJSON, Shapefile, and GeoTIFF. I also have experience building lightweight interactive web applications for data visualisation using Flask, Dash, and Leaflet.
+      </p>
+      <p class="about-text" data-i18n="about_p4">
+        Beyond the technical toolkit, I take pride in producing work that is <strong>well-documented, reproducible, and built to last</strong>. I believe that clean, structured workflows and thorough documentation are as important as the analysis itself, especially in collaborative or research environments where others need to build on your work.
+      </p>
+      <p class="about-text" data-i18n="about_p5">
+        I am fluent in <strong>English at a professional C1 level</strong> and have been actively learning <strong>German</strong>, which I consider a personal priority. I am progressing rapidly and committed to reaching communicative fluency in the near term, a goal I am pursuing with the same systematic approach I bring to technical challenges. I am currently based in <strong>Lingen (Ems), Germany</strong>, and am fully open to relocating to the place of work. I am open to positions across data analysis, geospatial engineering, and spatial research domains.
+      </p>
+      <p class="about-text" data-i18n="about_p6">
+        I am motivated by problems that sit at the intersection of <strong>data, space, and real-world impact</strong>, whether that means optimising a field survey workflow, building a data pipeline for environmental monitoring, or contributing to research that informs infrastructure decisions. I bring focus, thoroughness, and a genuine curiosity to every project I work on.
+      </p>
+    </div>
+
+    <footer>
+      <div class="footer-inner" data-i18n="footer_text">© 2025 Mohammad Kord · Lingen (Ems), Germany</div>
+    </footer>
+
+  </div><!-- /sub-about -->
+
+  <!-- ─── CONTACT SUBPAGE ────────────────────────────────────── -->
+  <div id="sub-contact" class="subpage">
+
+    <div class="contact-hero">
+      <div class="contact-hero-inner">
+        <p class="hero-label" data-i18n="contact_label">Contact</p>
+        <h1 class="hero-name" data-i18n="contact_heading">Get in Touch</h1>
+        <div class="hero-divider"></div>
+        <p class="hero-summary" data-i18n="contact_sub">I am open to new opportunities, collaborations, and conversations. Feel free to reach out through any of the channels below.</p>
+      </div>
+    </div>
+
+    <div class="contact-grid">
+
+      <div class="contact-card">
+        <div class="contact-icon">✉️</div>
+        <div>
+          <div class="contact-label" data-i18n="c_email">Email</div>
+          <div class="contact-value"><a href="mailto:mohammadkord99@gmail.com">mohammadkord99@gmail.com</a></div>
+        </div>
+      </div>
+
+      <div class="contact-card">
+        <div class="contact-icon">💼</div>
+        <div>
+          <div class="contact-label">LinkedIn</div>
+          <div class="contact-value"><a href="https://linkedin.com/in/Mohammad-Kord" target="_blank" rel="noopener">linkedin.com/in/Mohammad-Kord</a></div>
+        </div>
+      </div>
+
+      <div class="contact-card">
+        <div class="contact-icon">💻</div>
+        <div>
+          <div class="contact-label">GitHub</div>
+          <div class="contact-value"><a href="https://github.com/Mkord99" target="_blank" rel="noopener">github.com/Mkord99</a></div>
+        </div>
+      </div>
+
+      <div class="contact-card">
+        <div class="contact-icon">📍</div>
+        <div>
+          <div class="contact-label" data-i18n="c_location">Location</div>
+          <div class="contact-value">Bernhard Lohmann Str. 1<br>49809 Lingen (Ems), Germany</div>
+        </div>
+      </div>
+
+      <div class="contact-card">
+        <div class="contact-icon">📞</div>
+        <div>
+          <div class="contact-label" data-i18n="c_phone">Phone (DE)</div>
+          <div class="contact-value">
+            <a href="tel:+4916096526377">+49 160 96526377</a><br>
+            <a href="tel:+4915236714158">+49 152 36714158</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="contact-card">
+        <div class="contact-icon">📱</div>
+        <div>
+          <div class="contact-label" data-i18n="c_phone_it">Phone (IT)</div>
+          <div class="contact-value"><a href="tel:+393334765515">+39 333 4765515</a></div>
+        </div>
+      </div>
+
+    </div>
+
+    <footer>
+      <div class="footer-inner" data-i18n="footer_text">© 2025 Mohammad Kord · Lingen (Ems), Germany</div>
+    </footer>
+
+  </div><!-- /sub-contact -->
+
+</div><!-- /page-main -->
+
+<!-- ═══════════════════════════════════════════════════════════════
+     TRANSLATIONS + LOGIC
+═══════════════════════════════════════════════════════════════ -->
+<script>
+/* ── TRANSLATION STRINGS ─────────────────────────────────────── */
+const T = {
+
+  en: {
+    /* Welcome screen */
+    flag: '🌍',
+    welcome_greeting: 'Hello, and welcome.',
+    welcome_text: 'Thank you for visiting. I am Mohammad, a GIS Analyst and Geospatial Data Engineer based in Germany. Take a look around to explore my skills, experience, and background. I hope you find what you are looking for.',
+    welcome_cta: 'Explore my profile',
+    welcome_back: '← Change language',
+
+    /* Nav */
+    nav_cv: 'CV',
+    nav_about: 'About Me',
+    nav_contact: 'Contact',
+
+    /* CV hero */
+    hero_label: 'Curriculum Vitae',
+    hero_role: 'GIS Analyst & Geospatial Data Engineer',
+    hero_summary: 'Data professional with expertise in spatial analysis, geospatial data engineering, and Python-based analytical workflows. Experienced in building scalable data pipelines, managing large spatial databases, and delivering reproducible, insight-driven outputs across research and industry environments.',
+
+    /* Section labels */
+    sec_exp: 'Work Experience',
+    sec_proj: 'Projects',
+    sec_edu: 'Education',
+    sec_skills: 'Technical Skills',
+    sec_lang: 'Languages',
+
+    /* Job 1 */
+    job1_title: 'Survey & Data Engineer',
+    job1_b1: 'Executed precise field surveys on a large-scale national infrastructure project, applying GNSS and total station instrumentation to gather accurate spatial measurements.',
+    job1_b2: 'Processed, validated, and structured field datasets to produce quality-controlled outputs for engineering and construction reporting workflows.',
+    job1_b3: 'Conducted systematic monitoring and compliance checks, ensuring spatial outputs aligned with design specifications and project standards.',
+
+    /* Job 2 */
+    job2_title: 'Geospatial Data Engineer',
+    job2_b1: 'Managed a large-scale spatial database covering over 108,000 records, overseeing the full data lifecycle from ingestion and cleaning through validation and integration.',
+    job2_b2: 'Engineered an automated Python and SQL data validation pipeline that achieved over 95% data integrity across structured spatial datasets.',
+    job2_b3: 'Led a team of five in producing detailed cartographic outputs and geospatial products covering more than 25 km² of terrain, with full workflow documentation.',
+    job2_b4: 'Processed and analysed large volumes of aerial imagery to generate orthophotos and 3D spatial models supporting mapping and planning projects.',
+
+    /* Job 3 */
+    job3_title: 'GIS Specialist',
+    job3_b1: 'Produced structured geospatial vector datasets from aerial and satellite imagery sources, covering urban and cadastral terrain across multiple projects.',
+    job3_b2: 'Coordinated field and office workflows across 15+ projects spanning cadastral, topographic, photogrammetric, and construction domains.',
+    job3_b3: 'Maintained structured coordinate logs and spatial records, applying consistent data validation and quality assurance across multiple coordinate systems.',
+    job3_b4: 'Produced satellite-based spatial visuals to support data-driven decision-making in project planning and client reporting.',
+
+    /* Projects */
+    proj1_b1: 'Python toolkit automating EOF/PCA dimensionality reduction workflows for geospatial and environmental datasets, designed for reproducible and scalable scientific analysis.',
+    proj2_b1: 'Automated end-to-end Landsat Earth observation framework covering metadata handling, imagery processing, and scene operations for consistent remote sensing research workflows.',
+    proj3_b1: 'Interactive Jupyter-based geospatial dashboard with a full ETL pipeline to acquire, clean, filter, visualise, and export environmental sensor datasets with reproducible workflows.',
+
+    /* Education */
+    edu1_degree: 'M.Sc. Geoinformatics Engineering',
+    edu1_detail: 'GPA: 97/110 · Thesis: Optimal Path Planning for Kinematic Laser Scanning',
+    edu2_degree: 'B.Sc. Surveying & Geospatial Engineering',
+    edu2_detail: 'GPA: 3.14/4 · Thesis: Flood Susceptibility Estimation and Mapping using GIS and Remote Sensing',
+
+    /* Skill card titles */
+    sk_prog: 'Programming',
+    sk_data: 'Data & ETL',
+    sk_db: 'Databases',
+    sk_gis: 'GIS & Remote Sensing',
+    sk_web: 'Web & Visualisation',
+    sk_devops: 'DevOps & Survey',
+
+    /* Language pills */
+    lng_persian: 'Persian',
+    lng_english: 'English',
+    lng_german: 'German',
+    lng_italian: 'Italian',
+    lng_native: 'Native',
+    lng_c1: 'C1 – Professional',
+    lng_a1: 'A1 – Actively learning',
+    lng_basic: 'Conversational',
+
+    /* About */
+    about_label: 'About Me',
+    about_heading: 'A Brief Introduction',
+    about_sub: 'Professional background, expertise, and what I bring to the table.',
+    about_p1: 'My name is <strong>Mohammad Kord</strong>, and I am a <strong>GIS Analyst and Geospatial Data Engineer</strong> with a strong foundation in spatial data analysis, Python-based engineering workflows, and large-scale database management. My academic and professional journey has taken me from the University of Tehran, through Politecnico di Milano in Italy, and into industry and research environments in Germany, giving me a genuinely international perspective and the ability to adapt quickly across technical and cultural settings.',
+    about_p2: 'I hold a <strong>Master\'s degree in Geoinformatics Engineering</strong> with a near-perfect academic record, complemented by an Erasmus+ semester at the University of Bonn in Geodetic Engineering. My thesis focused on optimal path planning for kinematic laser scanning systems, a project that demanded both rigorous algorithmic thinking and applied spatial reasoning. My undergraduate research addressed flood susceptibility mapping using GIS and remote sensing tools, reflecting an early interest in using data to model and understand real-world phenomena.',
+    about_p3: 'Professionally, I have designed and managed large-scale spatial databases, built automated data cleaning and ETL pipelines in Python and SQL, led small technical teams, and delivered geospatial products for infrastructure, urban planning, and environmental projects. I am proficient in the full geospatial stack: <strong>QGIS, ArcGIS, PostGIS, GeoPandas, Google Earth Engine</strong>, and spatial data formats including GeoJSON, Shapefile, and GeoTIFF. I also have experience building lightweight interactive web applications for data visualisation using Flask, Dash, and Leaflet.',
+    about_p4: 'Beyond the technical toolkit, I take pride in producing work that is <strong>well-documented, reproducible, and built to last</strong>. I believe that clean, structured workflows and thorough documentation are as important as the analysis itself, especially in collaborative or research environments where others need to build on your work.',
+    about_p5: 'I am fluent in <strong>English at a professional C1 level</strong> and have been actively learning <strong>German</strong>, which I consider a personal priority. I am progressing rapidly and committed to reaching communicative fluency in the near term, a goal I am pursuing with the same systematic approach I bring to technical challenges. I am currently based in <strong>Lingen (Ems), Germany</strong>, and am fully open to relocating to the place of work. I am open to positions across data analysis, geospatial engineering, and spatial research domains.',
+    about_p6: 'I am motivated by problems that sit at the intersection of <strong>data, space, and real-world impact</strong>, whether that means optimising a field survey workflow, building a data pipeline for environmental monitoring, or contributing to research that informs infrastructure decisions. I bring focus, thoroughness, and a genuine curiosity to every project I work on.',
+
+    /* Contact */
+    contact_label: 'Contact',
+    contact_heading: 'Get in Touch',
+    contact_sub: 'I am open to new opportunities, collaborations, and conversations. Feel free to reach out through any of the channels below.',
+    c_email: 'Email',
+    c_location: 'Location',
+    c_phone: 'Phone (DE)',
+    c_phone_it: 'Phone (IT)',
+
+    /* Footer */
+    footer_text: '© 2025 Mohammad Kord · Lingen (Ems), Germany',
+  },
+
+  /* ── GERMAN ──────────────────────────────────────────────────── */
+  de: {
+    flag: '🇩🇪',
+    welcome_greeting: 'Herzlich Willkommen.',
+    welcome_text: 'Schön, dass Sie hier sind. Ich bin Mohammad, GIS-Analyst und Geospatial Data Engineer mit Sitz in Deutschland. Erkunden Sie mein Profil, um mehr über meine Fähigkeiten, Erfahrungen und meinen beruflichen Werdegang zu erfahren.',
+    welcome_cta: 'Mein Profil entdecken',
+    welcome_back: '← Sprache wechseln',
+
+    nav_cv: 'Lebenslauf',
+    nav_about: 'Über mich',
+    nav_contact: 'Kontakt',
+
+    hero_label: 'Lebenslauf',
+    hero_role: 'GIS-Analyst & Geospatial Data Engineer',
+    hero_summary: 'Datenexperte mit fundierten Kenntnissen in räumlicher Analyse, Geospatial Data Engineering und Python-basierten Analyseworkflows. Erfahren im Aufbau skalierbarer Datenpipelines, der Verwaltung großer räumlicher Datenbanken und der Lieferung reproduzierbarer, erkenntnisgesteuerter Ergebnisse in Forschungs- und Industrieumgebungen.',
+
+    sec_exp: 'Berufserfahrung',
+    sec_proj: 'Projekte',
+    sec_edu: 'Ausbildung',
+    sec_skills: 'Technische Fähigkeiten',
+    sec_lang: 'Sprachkenntnisse',
+
+    job1_title: 'Vermessungs- und Dateningenieur',
+    job1_b1: 'Durchführung präziser Feldvermessungen an einem großmaßstäblichen nationalen Infrastrukturprojekt mit GNSS- und Totalstationsinstrumenten zur Erfassung exakter räumlicher Messdaten.',
+    job1_b2: 'Verarbeitung, Validierung und Strukturierung von Felddatensätzen zur Erstellung qualitätsgesicherter Ausgaben für Ingenieur- und Baureporting-Workflows.',
+    job1_b3: 'Durchführung systematischer Überwachungs- und Konformitätsprüfungen zur Sicherstellung der Übereinstimmung räumlicher Ergebnisse mit Planungsvorgaben und Projektstandards.',
+
+    job2_title: 'Geospatial Data Engineer',
+    job2_b1: 'Verwaltung einer großmaßstäblichen räumlichen Datenbank mit über 108.000 Datensätzen, einschließlich des vollständigen Datenlebenszyklus von der Erfassung und Bereinigung bis zur Validierung und Integration.',
+    job2_b2: 'Entwicklung einer automatisierten Python- und SQL-Datenvalidierungspipeline mit einer Datenintegrität von über 95 % für strukturierte räumliche Datensätze.',
+    job2_b3: 'Leitung eines fünfköpfigen Teams bei der Erstellung detaillierter kartografischer Produkte und Geospacial-Outputs für über 25 km² Gelände, inklusive vollständiger Workflow-Dokumentation.',
+    job2_b4: 'Verarbeitung und Analyse großer Mengen von Luftbilddaten zur Erzeugung von Orthophotos und 3D-Raummodellen für Kartierungs- und Planungsprojekte.',
+
+    job3_title: 'GIS-Spezialist',
+    job3_b1: 'Erstellung strukturierter geospatial Vektordatensätze aus Luft- und Satellitenbildquellen für städtische und katastrale Gebiete in mehreren Projekten.',
+    job3_b2: 'Koordination von Feld- und Büroworkflows in über 15 Projekten in den Bereichen Kataster, Topografie, Photogrammetrie und Bauwesen.',
+    job3_b3: 'Pflege strukturierter Koordinatenprotokolle und räumlicher Aufzeichnungen mit konsistenter Datenvalidierung und Qualitätssicherung über mehrere Koordinatensysteme hinweg.',
+    job3_b4: 'Erstellung satellitenbasierter räumlicher Visualisierungen zur Unterstützung datengetriebener Entscheidungsfindung in Projektplanung und Kundenberichten.',
+
+    proj1_b1: 'Python-Toolkit zur Automatisierung von EOF/PCA-Dimensionsreduktions-Workflows für geospatiale und Umweltdatensätze, konzipiert für reproduzierbare und skalierbare wissenschaftliche Analysen.',
+    proj2_b1: 'Automatisiertes End-to-End-Landsat-Erdbeobachtungsframework für Metadatenverarbeitung, Bildverarbeitung und Szenenoperationen für konsistente Fernerkundungsforschungsworkflows.',
+    proj3_b1: 'Interaktives Jupyter-basiertes geospatiales Dashboard mit vollständiger ETL-Pipeline zur Erfassung, Bereinigung, Filterung, Visualisierung und dem Export von Umweltsensordaten mit reproduzierbaren Workflows.',
+
+    edu1_degree: 'M.Sc. Geoinformatik-Engineering',
+    edu1_detail: 'Notendurchschnitt: 97/110 · Abschlussarbeit: Optimale Pfadplanung für kinematisches Laserscanning',
+    edu2_degree: 'B.Sc. Vermessungs- und Geospatial-Engineering',
+    edu2_detail: 'Notendurchschnitt: 3,14/4 · Abschlussarbeit: Abschätzung und Kartierung der Hochwassergefährdung mit GIS und Fernerkundung',
+
+    sk_prog: 'Programmierung',
+    sk_data: 'Daten & ETL',
+    sk_db: 'Datenbanken',
+    sk_gis: 'GIS & Fernerkundung',
+    sk_web: 'Web & Visualisierung',
+    sk_devops: 'DevOps & Vermessung',
+
+    lng_persian: 'Persisch',
+    lng_english: 'Englisch',
+    lng_german: 'Deutsch',
+    lng_italian: 'Italienisch',
+    lng_native: 'Muttersprache',
+    lng_c1: 'C1 – Beruflich',
+    lng_a1: 'A1 – Aktiv lernend',
+    lng_basic: 'Konversationsebene',
+
+    about_label: 'Über mich',
+    about_heading: 'Eine kurze Vorstellung',
+    about_sub: 'Mein beruflicher Hintergrund, meine Fachkenntnisse und was ich mitbringe.',
+    about_p1: 'Mein Name ist <strong>Mohammad Kord</strong>, und ich bin <strong>GIS-Analyst und Geospatial Data Engineer</strong> mit fundierter Expertise in räumlicher Datenanalyse, Python-basierten Engineering-Workflows und der Verwaltung großer Datenbanken. Mein akademischer und beruflicher Weg hat mich von der Universität Teheran über das Politecnico di Milano in Italien bis in Industrie- und Forschungsumgebungen in Deutschland geführt und mir eine echte internationale Perspektive sowie die Fähigkeit gegeben, mich schnell in neue technische und kulturelle Kontexte einzufinden.',
+    about_p2: 'Ich halte einen <strong>Master-Abschluss in Geoinformatik-Engineering</strong> mit einem nahezu perfekten Notendurchschnitt, ergänzt durch ein Erasmus+-Semester an der Universität Bonn im Bereich Geodätisches Engineering. Meine Abschlussarbeit befasste sich mit der optimalen Pfadplanung für kinematische Laserscanning-Systeme, ein Projekt, das sowohl rigoroses algorithmisches Denken als auch angewandte räumliche Analyse erforderte. Meine Bachelorarbeit widmete sich der Hochwassergefährdungskartierung mithilfe von GIS und Fernerkundung.',
+    about_p3: 'Beruflich habe ich große räumliche Datenbanken konzipiert und verwaltet, automatisierte Datenbereiniungs- und ETL-Pipelines in Python und SQL aufgebaut, kleine technische Teams geleitet und Geospatial-Produkte für Infrastruktur-, Stadtplanungs- und Umweltprojekte geliefert. Ich bin versiert im vollständigen Geospatial-Stack: <strong>QGIS, ArcGIS, PostGIS, GeoPandas, Google Earth Engine</strong> sowie räumlichen Datenformaten wie GeoJSON, Shapefile und GeoTIFF. Zudem habe ich Erfahrung in der Entwicklung leichtgewichtiger interaktiver Webanwendungen zur Datenvisualisierung mit Flask, Dash und Leaflet.',
+    about_p4: 'Neben dem technischen Werkzeugkasten lege ich großen Wert auf Arbeit, die <strong>gut dokumentiert, reproduzierbar und nachhaltig</strong> ist. Ich bin überzeugt, dass saubere, strukturierte Workflows und eine gründliche Dokumentation ebenso wichtig sind wie die Analyse selbst, besonders in kollaborativen oder Forschungsumgebungen, in denen andere auf Ihrer Arbeit aufbauen müssen.',
+    about_p5: 'Ich spreche <strong>Englisch auf professionellem C1-Niveau</strong> und lerne aktiv <strong>Deutsch</strong>, was ich als persönliche Priorität betrachte. Ich mache rasche Fortschritte und bin entschlossen, in naher Zukunft kommunikative Fließfähigkeit zu erreichen, ein Ziel, das ich mit demselben systematischen Ansatz verfolge, den ich auch bei technischen Herausforderungen anwende. Derzeit lebe ich in <strong>Lingen (Ems), Deutschland</strong>, und bin vollständig bereit, an den Arbeitsort umzuziehen. Ich bin offen für Positionen in den Bereichen Datenanalyse, Geospatial Engineering und räumliche Forschung.',
+    about_p6: 'Mich begeistern Aufgaben, die an der Schnittstelle von <strong>Daten, Raum und realem Einfluss</strong> liegen, sei es die Optimierung eines Feldvermessungsworkflows, der Aufbau einer Datenpipeline für Umweltmonitoring oder ein Beitrag zu Forschung, die Infrastrukturentscheidungen unterstützt. Ich bringe Konzentration, Gründlichkeit und echte Neugier in jedes Projekt ein.',
+
+    contact_label: 'Kontakt',
+    contact_heading: 'Kontakt aufnehmen',
+    contact_sub: 'Ich bin offen für neue Möglichkeiten, Kooperationen und Gespräche. Nehmen Sie über einen der unten aufgeführten Kanäle Kontakt auf.',
+    c_email: 'E-Mail',
+    c_location: 'Standort',
+    c_phone: 'Telefon (DE)',
+    c_phone_it: 'Telefon (IT)',
+
+    footer_text: '© 2025 Mohammad Kord · Lingen (Ems), Deutschland',
+  },
+
+  /* ── ITALIAN ─────────────────────────────────────────────────── */
+  it: {
+    flag: '🇮🇹',
+    welcome_greeting: 'Benvenuto.',
+    welcome_text: 'Grazie per la visita. Sono Mohammad, GIS Analyst e Geospatial Data Engineer con base in Germania. Esplora il mio profilo per conoscere le mie competenze, esperienze e il mio percorso professionale.',
+    welcome_cta: 'Esplora il mio profilo',
+    welcome_back: '← Cambia lingua',
+
+    nav_cv: 'CV',
+    nav_about: 'Chi sono',
+    nav_contact: 'Contatti',
+
+    hero_label: 'Curriculum Vitae',
+    hero_role: 'GIS Analyst & Geospatial Data Engineer',
+    hero_summary: 'Professionista dei dati con competenze in analisi spaziale, ingegneria dei dati geospaziali e flussi di lavoro analitici basati su Python. Esperto nella costruzione di pipeline di dati scalabili, nella gestione di grandi database spaziali e nella produzione di output riproducibili e orientati all\'analisi in ambienti di ricerca e industriali.',
+
+    sec_exp: 'Esperienza Lavorativa',
+    sec_proj: 'Progetti',
+    sec_edu: 'Istruzione',
+    sec_skills: 'Competenze Tecniche',
+    sec_lang: 'Lingue',
+
+    job1_title: 'Ingegnere di Rilievo e Dati',
+    job1_b1: 'Esecuzione di rilievi di campo precisi su un progetto infrastrutturale nazionale di grande scala, utilizzando strumentazione GNSS e stazione totale per raccogliere misurazioni spaziali accurate.',
+    job1_b2: 'Elaborazione, validazione e strutturazione dei dataset di campo per produrre output controllati per la qualità destinati ai flussi di lavoro di reporting ingegneristico e costruttivo.',
+    job1_b3: 'Conduzione di verifiche sistematiche di monitoraggio e conformità per garantire che gli output spaziali fossero allineati con le specifiche progettuali e gli standard di progetto.',
+
+    job2_title: 'Geospatial Data Engineer',
+    job2_b1: 'Gestione di un database spaziale su larga scala con oltre 108.000 record, supervisionando l\'intero ciclo di vita dei dati dall\'acquisizione e pulizia attraverso la validazione e l\'integrazione.',
+    job2_b2: 'Sviluppo di una pipeline automatizzata di validazione dei dati in Python e SQL che ha raggiunto un\'integrità dei dati superiore al 95% su dataset spaziali strutturati.',
+    job2_b3: 'Guida di un team di cinque persone nella produzione di output cartografici dettagliati e prodotti geospaziali che coprono oltre 25 km² di terreno, con documentazione completa del flusso di lavoro.',
+    job2_b4: 'Elaborazione e analisi di grandi volumi di immagini aeree per generare ortofoto e modelli spaziali 3D a supporto di progetti di mappatura e pianificazione.',
+
+    job3_title: 'Specialista GIS',
+    job3_b1: 'Produzione di dataset vettoriali geospaziali strutturati da fonti di immagini aeree e satellitari, coprendo terreni urbani e catastali in più progetti.',
+    job3_b2: 'Coordinamento di flussi di lavoro sul campo e in ufficio in oltre 15 progetti nei settori catastale, topografico, fotogrammetrico e delle costruzioni.',
+    job3_b3: 'Mantenimento di registri di coordinate strutturati e record spaziali, applicando validazione dei dati coerente e garanzia della qualità su più sistemi di coordinate.',
+    job3_b4: 'Produzione di visualizzazioni spaziali basate su satellite per supportare il processo decisionale basato sui dati nella pianificazione dei progetti e nei report ai clienti.',
+
+    proj1_b1: 'Toolkit Python che automatizza i flussi di lavoro EOF/PCA di riduzione della dimensionalità per dataset geospaziali e ambientali, progettato per analisi scientifiche riproducibili e scalabili.',
+    proj2_b1: 'Framework automatizzato end-to-end per l\'osservazione terrestre Landsat che copre la gestione dei metadati, l\'elaborazione delle immagini e le operazioni sulle scene per flussi di lavoro di ricerca di telerilevamento coerenti.',
+    proj3_b1: 'Dashboard geospaziale interattivo basato su Jupyter con una pipeline ETL completa per acquisire, pulire, filtrare, visualizzare ed esportare dataset di sensori ambientali con flussi di lavoro riproducibili.',
+
+    edu1_degree: 'M.Sc. Ingegneria Geoinformatica',
+    edu1_detail: 'Media: 97/110 · Tesi: Pianificazione Ottimale del Percorso per Laser Scanning Cinematico',
+    edu2_degree: 'B.Sc. Ingegneria del Rilevamento e Geospaziale',
+    edu2_detail: 'Media: 3,14/4 · Tesi: Stima e Cartografia della Suscettibilità alle Inondazioni con GIS e Telerilevamento',
+
+    sk_prog: 'Programmazione',
+    sk_data: 'Dati & ETL',
+    sk_db: 'Database',
+    sk_gis: 'GIS & Telerilevamento',
+    sk_web: 'Web & Visualizzazione',
+    sk_devops: 'DevOps & Rilevamento',
+
+    lng_persian: 'Persiano',
+    lng_english: 'Inglese',
+    lng_german: 'Tedesco',
+    lng_italian: 'Italiano',
+    lng_native: 'Madrelingua',
+    lng_c1: 'C1 – Professionale',
+    lng_a1: 'A1 – Apprendimento attivo',
+    lng_basic: 'Conversazionale',
+
+    about_label: 'Chi sono',
+    about_heading: 'Una breve introduzione',
+    about_sub: 'Il mio background professionale, le competenze e ciò che porto con me.',
+    about_p1: 'Mi chiamo <strong>Mohammad Kord</strong> e sono un <strong>GIS Analyst e Geospatial Data Engineer</strong> con una solida base nell\'analisi dei dati spaziali, nei flussi di lavoro di ingegneria basati su Python e nella gestione di database su larga scala. Il mio percorso accademico e professionale mi ha portato dall\'Università di Teheran al Politecnico di Milano in Italia, fino ad ambienti industriali e di ricerca in Germania, offrendomi una prospettiva genuinamente internazionale e la capacità di adattarmi rapidamente a contesti tecnici e culturali diversi.',
+    about_p2: 'Ho conseguito una <strong>laurea magistrale in Ingegneria Geoinformatica</strong> con un rendimento accademico quasi perfetto, completata da un semestre Erasmus+ all\'Università di Bonn in Ingegneria Geodetica. La mia tesi si è concentrata sulla pianificazione ottimale del percorso per sistemi di laser scanning cinematico, un progetto che richiedeva sia un rigore algoritmico che un ragionamento spaziale applicato. La mia ricerca di laurea triennale si è occupata della cartografia della suscettibilità alle inondazioni utilizzando GIS e strumenti di telerilevamento.',
+    about_p3: 'Professionalmente, ho progettato e gestito database spaziali su larga scala, costruito pipeline automatizzate di pulizia dei dati ed ETL in Python e SQL, guidato piccoli team tecnici e consegnato prodotti geospaziali per progetti infrastrutturali, di pianificazione urbana e ambientali. Sono competente nell\'intero stack geospaziale: <strong>QGIS, ArcGIS, PostGIS, GeoPandas, Google Earth Engine</strong> e formati di dati spaziali tra cui GeoJSON, Shapefile e GeoTIFF. Ho anche esperienza nella creazione di applicazioni web interattive leggere per la visualizzazione dei dati con Flask, Dash e Leaflet.',
+    about_p4: 'Oltre al toolkit tecnico, sono orgoglioso di produrre lavori che siano <strong>ben documentati, riproducibili e duraturi</strong>. Credo che flussi di lavoro puliti e strutturati e una documentazione accurata siano importanti quanto l\'analisi stessa, specialmente in ambienti collaborativi o di ricerca dove altri devono costruire sul tuo lavoro.',
+    about_p5: 'Parlo <strong>inglese a un livello professionale C1</strong> e sto attivamente imparando il <strong>tedesco</strong>, che considero una priorità personale. Sto progredendo rapidamente e sono determinato a raggiungere la fluidità comunicativa nel breve termine, un obiettivo che perseguo con lo stesso approccio sistematico che applico alle sfide tecniche. Attualmente risiedo a <strong>Lingen (Ems), Germania</strong>, e sono pienamente disponibile a trasferirmi nel luogo di lavoro. Sono aperto a posizioni nei settori dell\'analisi dei dati, dell\'ingegneria geospaziale e della ricerca spaziale.',
+    about_p6: 'Sono motivato da problemi che si trovano all\'intersezione di <strong>dati, spazio e impatto reale</strong>, che si tratti di ottimizzare un flusso di lavoro di rilevamento sul campo, costruire una pipeline di dati per il monitoraggio ambientale o contribuire a ricerche che informano le decisioni infrastrutturali. Porto concentrazione, accuratezza e una genuina curiosità in ogni progetto in cui sono coinvolto.',
+
+    contact_label: 'Contatti',
+    contact_heading: 'Contattami',
+    contact_sub: 'Sono aperto a nuove opportunità, collaborazioni e conversazioni. Non esitare a contattarmi attraverso uno dei canali sottostanti.',
+    c_email: 'Email',
+    c_location: 'Posizione',
+    c_phone: 'Telefono (DE)',
+    c_phone_it: 'Telefono (IT)',
+
+    footer_text: '© 2025 Mohammad Kord · Lingen (Ems), Germania',
+  }
+};
+
+/* ── STATE ───────────────────────────────────────────────────────── */
+let currentLang = 'en';
+let currentSub  = 'cv';
+
+/* ── APPLY TRANSLATIONS ──────────────────────────────────────────── */
+function applyLang(lang) {
+  currentLang = lang;
+  const t = T[lang];
+
+  // Update all data-i18n elements
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (t[key] !== undefined) {
+      el.innerHTML = t[key];
+    }
+  });
+
+  // Update html lang attribute
+  document.documentElement.lang = lang;
+}
+
+/* ── LANGUAGE SELECT → WELCOME ───────────────────────────────────── */
+function selectLang(lang) {
+  currentLang = lang;
+  const t = T[lang];
+
+  // Populate welcome screen
+  document.getElementById('welcome-flag').textContent      = t.flag;
+  document.getElementById('welcome-greeting').textContent  = t.welcome_greeting;
+  document.getElementById('welcome-text').textContent      = t.welcome_text;
+  document.getElementById('welcome-cta').textContent       = t.welcome_cta;
+  document.querySelector('.welcome-back').textContent      = t.welcome_back;
+
+  // Switch pages
+  document.getElementById('page-lang').classList.remove('active');
+  const wp = document.getElementById('page-welcome');
+  wp.classList.add('active');
+
+  // Trigger animation restart
+  wp.querySelectorAll('.welcome-flag, .welcome-greeting, .welcome-text, .welcome-cta, .welcome-back')
+    .forEach(el => {
+      el.style.animation = 'none';
+      el.offsetHeight; // reflow
+      el.style.animation = '';
+    });
+}
+
+/* ── ENTER SITE ──────────────────────────────────────────────────── */
+function enterSite() {
+  applyLang(currentLang);
+
+  document.getElementById('page-welcome').classList.remove('active');
+  const main = document.getElementById('page-main');
+  main.classList.add('active');
+
+  showSub('cv');
+  main.style.animation = 'none';
+  main.offsetHeight;
+  main.style.animation = 'fadeUp 0.5s ease both';
+}
+
+/* ── GO BACK TO LANG SELECT ──────────────────────────────────────── */
+function goLangSelect() {
+  document.getElementById('page-welcome').classList.remove('active');
+  document.getElementById('page-main').classList.remove('active');
+  document.getElementById('page-lang').classList.add('active');
+}
+
+/* ── SHOW SUBPAGE ────────────────────────────────────────────────── */
+function showSub(name) {
+  currentSub = name;
+
+  // Hide all subpages
+  document.querySelectorAll('.subpage').forEach(s => s.classList.remove('active'));
+  document.getElementById('sub-' + name).classList.add('active');
+
+  // Update nav
+  document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+  const navEl = document.getElementById('nav-' + name);
+  if (navEl) navEl.classList.add('active');
+
+  // Scroll to top
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  // Fade in
+  const sub = document.getElementById('sub-' + name);
+  sub.style.animation = 'none';
+  sub.offsetHeight;
+  sub.style.animation = 'fadeUp 0.4s ease both';
+}
+</script>
+</body>
+</html>
